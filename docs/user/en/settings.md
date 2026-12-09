@@ -610,3 +610,11 @@ After confirmed turn entry, the TBT indicator ends its hold as the wheel returns
 The ATC right lane-change distance uses 0m for off and 50m steps up to 500m. The former ON setting migrates to 250m at restart.
 
 Both new pre-lane switches default to OFF. City turn preparation additionally needs lane-position data currently verified for EV4. See [lane preparation](lane-change.md#stock-navigation-routes-and-automatic-lane-preparation) for common CAN-FD reception and automatic admission limits.
+
+## EV9 Clearance Test
+
+`EV9ClearanceTest` is a default-OFF experiment under Steering Feel. When enabled, EV9 laneless control adds a bounded curvature correction for insufficient predicted left body clearance after a right-to-left transition. Existing smoothing, curvature and rate limits apply.
+
+Disabling, driver steering, blinkers, lane changes, steering faults or stale inputs clear the candidate and turn history. Existing smoothing can retain a transient after cancellation. Calculation requires 5–25 m/s, lane confidence and opposite-side clearance. A short confidence drop decays the candidate for at most 0.2 seconds before stopping.
+
+The estimate uses a 1.98 m body width and the model path at 10 m. Tire clearance and physical improvement are unverified. Closed-course testing only. Carrot Web accepts 0/1 and control reads it on the next cycle without reboot. Change the setting while parked. Status and correction are recorded as `ev9_clearance_test` log messages.

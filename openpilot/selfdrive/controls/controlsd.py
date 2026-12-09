@@ -20,6 +20,7 @@ from opendbc.car.volkswagen.values import MEB_CURVATURE_PID_KP, MEB_CURVATURE_PI
 
 from openpilot.selfdrive.car.voice_indicator import set_lane_change_blinkers
 from openpilot.selfdrive.controls.lib.drive_helpers import clip_curvature, get_lag_adjusted_curvature, is_volkswagen_meb, laneless_curvature_smooth_tau
+from openpilot.selfdrive.controls.lib.ev9_clearance import EV9ClearanceTest
 from openpilot.selfdrive.controls.lib.latcontrol import LatControl, MIN_LATERAL_CONTROL_SPEED
 from openpilot.selfdrive.controls.lib.latcontrol_pid import LatControlPID
 from openpilot.selfdrive.controls.lib.latcontrol_angle import LatControlAngle, STEER_ANGLE_SATURATION_THRESHOLD
@@ -58,6 +59,8 @@ def lateral_control_allowed(selfdrive_active: bool, always_lateral: bool, lat_en
 class Controls:
   def __init__(self) -> None:
     self.params = Params()
+    self.ev9_clearance = EV9ClearanceTest()
+    self.ev9_clearance_last_status = None
     cloudlog.info("controlsd is waiting for CarParams")
     self.CP = messaging.log_from_bytes(self.params.get("CarParams", block=True), car.CarParams)
     cloudlog.info("controlsd got CarParams")
@@ -204,6 +207,20 @@ class Controls:
       alpha = 1 - np.exp(-DT_CTRL / tau) if tau > 0 else 1
       return alpha * val + (1 - alpha) * prev_val
 
+    ev9_enabled = self.CP.carFingerprint == "KIA_EV9" and self.params.get_int("EV9ClearanceTest") == 1
+    ev9_target = self.ev9_clearance.adjust(
+      model_v2, CS, enabled=ev9_enabled, fingerprint=self.CP.carFingerprint,
+      lateral_active=CC.latActive, laneless=not self.lanefull_mode_enabled and not self.is_vw_meb,
+      fresh=self.sm.all_checks(["modelV2", "carState"]) and
+            (self.sm.frame - self.sm.recv_frame["modelV2"]) * DT_CTRL < 0.15,
+      model_time=self.sm.logMonoTime["modelV2"] * 1e-9, requested=self.desired_curvature)
+    ev9_status = (ev9_enabled, self.ev9_clearance.reason)
+    if ev9_status != self.ev9_clearance_last_status or (ev9_enabled and self.sm.frame % 100 == 0):
+      cloudlog.info({"event": "ev9_clearance_test", "enabled": ev9_enabled,
+                     "reason": self.ev9_clearance.reason, "delta": self.ev9_clearance.delta,
+                     "raw": float(model_v2.action.desiredCurvature), "target": ev9_target})
+      self.ev9_clearance_last_status = ev9_status
+
     if not CC.latActive:
       new_desired_curvature = self.curvature
     elif self.is_vw_meb:
@@ -223,7 +240,7 @@ class Controls:
         curvature = get_lag_adjusted_curvature(self.CP, CS.vEgo, lat_plan.psis, lat_plan.curvatures, steer_actuator_delay + lat_smooth_seconds, lat_plan.distances)
         new_desired_curvature = smooth_value(curvature, self.desired_curvature, lat_smooth_seconds)
     else:
-      target_curvature = model_v2.action.desiredCurvature
+      target_curvature = ev9_target
       laneless_tau = laneless_curvature_smooth_tau(CS.vEgo, target_curvature, self.desired_curvature)
       new_desired_curvature = smooth_value(target_curvature, self.desired_curvature, laneless_tau)
 

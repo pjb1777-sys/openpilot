@@ -213,6 +213,7 @@
                 "SteerActuatorDelay",
                 "CenterToFrontRatio",
                 "LatSmoothSec",
+                "EV9ClearanceTest",
                 "LatSuspendAngleDeg",
                 "CustomSR",
                 "SteerRatioRate"
@@ -1166,6 +1167,22 @@
         "en": "0 · Vehicle default",
         "zh": "0 · 车型默认"
       }
+    },
+    {
+      "group": "조향튜닝",
+      "name": "EV9ClearanceTest",
+      "title": "EV9 차선 여유 시험",
+      "descr": "기본 꺼짐. EV9 레인리스에서 우회전 다음 좌회전의 왼쪽 예상 여유 부족을 보정하는 실차 시험 기능입니다. 기존 조향 제한을 적용합니다. 운전자 개입·차선변경·입력 이상 때 종료합니다. 실차 효과는 미검증이며 폐쇄 시험장용입니다. 0: 끄기, 1: 켜기",
+      "egroup": "LAT",
+      "etitle": "EV9 Clearance Test",
+      "edescr": "Default OFF. Experimental EV9 laneless right-to-left clearance correction. Existing steering limits apply. Ends on driver input, lane change or invalid inputs. Physical effect is unverified. Closed-course testing only. 0: OFF, 1: ON",
+      "cgroup": "转向",
+      "ctitle": "EV9 车道余量测试",
+      "cdescr": "默认关闭。EV9 无车道模式右转后左转的实验补偿。保留转向限制。驾驶员介入、变道或输入异常时停止。实车效果尚未验证，仅限封闭场地测试。0: 关闭, 1: 开启",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": 1
     },
     {
       "group": "조향튜닝",
