@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import math
+import os
 import time
 from numbers import Number
 
@@ -55,6 +56,31 @@ def lateral_control_allowed(selfdrive_active: bool, always_lateral: bool, lat_en
           ((standstill and steer_at_standstill) or (not standstill and not below_min_speed)))
 
 
+def ev9_replay_target(model, cs, target, since_right):
+  """Right-to-left transitions only. Positive model y and curvature point right."""
+  if not (0 <= since_right <= 10 and target < -0.003 and 5 < cs.vEgo < 25):
+    return target
+  if cs.steeringPressed or cs.leftBlinker or cs.rightBlinker or str(model.meta.laneChangeState) != "off":
+    return target
+  if len(model.laneLineProbs) < 3 or min(model.laneLineProbs[1], model.laneLineProbs[2]) < 0.75:
+    return target
+  if len(model.laneLines) < 3:
+    return target
+  offsets = []
+  for line in (model.laneLines[1], model.position, model.laneLines[2]):
+    x, y = np.asarray(line.x), np.asarray(line.y)
+    if len(x) < 2 or len(x) != len(y) or not (x[0] <= 10 <= x[-1]) or not np.all(np.diff(x) > 0):
+      return target
+    offsets.append(float(np.interp(10, x, y)))
+  left, path, right = offsets
+  if not (2.6 <= right - left <= 4.5 and left < path < right):
+    return target
+  inward = (left + right) / 2 - path
+  weight = float(np.clip((inward - 0.20) / 0.50, 0, 1))
+  # Experimental ceiling on the change in kappa and v^2*kappa.
+  return target + weight * min(0.08 * abs(target), 0.20 / cs.vEgo**2)
+
+
 class Controls:
   def __init__(self) -> None:
     self.params = Params()
@@ -62,6 +88,9 @@ class Controls:
     self.CP = messaging.log_from_bytes(self.params.get("CarParams", block=True), car.CarParams)
     cloudlog.info("controlsd got CarParams")
 
+    self.ev9_replay = (os.getenv("REPLAY") == "1" and os.getenv("EV9_CORNER_REPLAY") == "1"
+                       and self.CP.carFingerprint == "KIA_EV9")
+    self.ev9_last_right = float("-inf")
     self.CI = interfaces[self.CP.carFingerprint](self.CP)
     self.physical_blinker_hold = HoldReader(self.CP, self.params)
 
@@ -224,6 +253,11 @@ class Controls:
         new_desired_curvature = smooth_value(curvature, self.desired_curvature, lat_smooth_seconds)
     else:
       target_curvature = model_v2.action.desiredCurvature
+      if self.ev9_replay and self.sm.all_checks(["modelV2"]):
+        now = self.sm.logMonoTime["modelV2"] * 1e-9
+        if target_curvature > 0.003:
+          self.ev9_last_right = now
+        target_curvature = ev9_replay_target(model_v2, CS, target_curvature, now - self.ev9_last_right)
       laneless_tau = laneless_curvature_smooth_tau(CS.vEgo, target_curvature, self.desired_curvature)
       new_desired_curvature = smooth_value(target_curvature, self.desired_curvature, laneless_tau)
 
