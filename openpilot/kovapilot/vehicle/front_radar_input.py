@@ -5,7 +5,8 @@ from time import monotonic_ns
 from opendbc.car import structs
 from opendbc.car.hyundai.values import CAR
 from openpilot.cereal import messaging
-from openpilot.kovapilot.vehicle.front_radar_group2 import STALE_NS, Detection
+from openpilot.common.swaglog import cloudlog
+from openpilot.kovapilot.vehicle.front_radar_group2 import STALE_NS, Detection, FrontRadarGroup2
 from openpilot.kovapilot.vehicle.ev9_group2_reader import Group2Reader
 from openpilot.kovapilot.vehicle.front_radar_shadow import group2_bus
 from openpilot.selfdrive.controls.radard import RADAR_TO_CAMERA, V_EGO_STATIONARY
@@ -27,15 +28,39 @@ def validated_group2_bus(CP) -> int | None:
   return None
 
 
+GROUP2_KEY = "engagement.ev9_group2"
+
+
+def experiment_enabled(params) -> bool:
+  try:
+    value = params.get("KovaParams")["values"][GROUP2_KEY]
+    return type(value) is int and value == 1
+  except Exception:
+    # Missing, unreadable or malformed configuration must never authorize an experimental input.
+    return False
+
+
 class Group2TrackInput:
   def __init__(self, bus: int):
-    self.radar = Group2Reader(bus)
+    from openpilot.common.params import Params
+    self.params = Params()
+    self.bus = bus
+    self._select(experiment_enabled(self.params))
     self.sm = messaging.SubMaster(["modelV2", "carState"])
+
+  def _select(self, experimental):
+    self.experimental = experimental
+    self.radar = Group2Reader(self.bus) if experimental else FrontRadarGroup2(self.bus)
+    cloudlog.info("EV9_GROUP2_DECODER=%s", "personal" if experimental else "original")
 
   def update(self, packets):
     self.radar.update(packets)
 
   def point(self):
+    # Never transfer stale tracks between decoders. Only a fresh session may enable the experiment.
+    if self.experimental and not experiment_enabled(self.params):
+      self._select(False)
+      return None
     self.sm.update(0)
     now = monotonic_ns()
     if not all(self.sm.valid.values()) or not 0 <= now - self.sm.logMonoTime["carState"] <= STALE_NS:

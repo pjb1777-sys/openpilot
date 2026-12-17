@@ -20,6 +20,7 @@ def confirmed():
 
 def test_receiver_selected(monkeypatch):
   monkeypatch.setattr("openpilot.kovapilot.vehicle.front_radar_input.messaging.SubMaster", lambda _: None)
+  monkeypatch.setattr("openpilot.kovapilot.vehicle.front_radar_input.experiment_enabled", lambda _: True)
   assert type(Group2TrackInput(1).radar) is Group2Reader
 
 

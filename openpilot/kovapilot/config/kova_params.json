@@ -940,6 +940,31 @@
       "availability": "available"
     },
     {
+      "key": "engagement.ev9_group2",
+      "statusTitle": {"ko": "EV9 그룹 2", "en": "EV9 Group 2"},
+      "offValue": 0,
+      "readers": ["openpilot.kovapilot.vehicle.front_radar_input"],
+      "groupId": "engagement",
+      "order": 90,
+      "type": "enum",
+      "control": "switch",
+      "options": [0, 1],
+      "optionTitles": {"0": {"ko": "끔", "en": "Off"}, "1": {"ko": "켬", "en": "On"}},
+      "defaultValue": 0,
+      "title": {"ko": "EV9 실험용 그룹 2 디코더", "en": "EV9 experimental Group 2 decoder"},
+      "description": {
+        "ko": "끔은 제작자 원본, 켬은 개인 디코더입니다. 정차 후 변경하세요. 켜기는 재부팅 후 적용되며 롱컨 설정은 유지됩니다.",
+        "en": "Off selects the original decoder. On selects the experimental decoder after reboot. Switch when parked. Longitudinal control is separate."
+      },
+      "access": "readWrite",
+      "risk": "control",
+      "applyPolicy": "restart",
+      "applyTiming": "reboot",
+      "immediateValues": [0],
+      "savePolicy": "anytime",
+      "availability": "available"
+    },
+    {
       "key": "cruise.openpilot_longitudinal",
       "statusTitle": {"ko": "종방향 제어", "en": "Longitudinal control"},
       "offValue": 0,

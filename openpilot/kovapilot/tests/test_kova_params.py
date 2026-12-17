@@ -91,7 +91,7 @@ def test_storage_initialization_saves_legacy_values_as_numbers_once():
     # kova_paramstree_1208: the road speed limit profile retired (not kept), the labs switch new (default 0)
     # kova_paramstree2_1208 (B): steering.stock_lfa_green (kova_lfagreen3_1208) retired (always on, no setting)
     "labs.enabled": 0,
-    "engagement.lane_departure_haptic": 0,  # kova_ldwvib_1209: new key, default 0 (off)
+    "engagement.ev9_group2": 0, "engagement.lane_departure_haptic": 0,  # kova_ldwvib_1209: new key, default 0 (off)
     "steering.lane_change_one_touch_tap_off": 0,  # kova_adrvhold2_1209: new key, default 0 (off)
     "navigation.mobile_camera_slowdown": 0,  # kova_mobilecam_1215: new key, default 0 (off)
   }
@@ -158,7 +158,7 @@ def test_offroad_update_is_revisioned_and_persisted_synchronously():
       "steering.lane_centering_low": 1,  # kova_lclowflag_1205: new key, default 1 (on)
       "steering.lane_change_one_touch_hold": 0,  # kova_lcfix_1206: new key, default 0 (off)
       "labs.enabled": 0,  # kova_paramstree_1208: new key, default 0 (off); the road speed limit profile retired
-      "engagement.lane_departure_haptic": 0,  # kova_ldwvib_1209: new key, default 0 (off)
+      "engagement.ev9_group2": 0, "engagement.lane_departure_haptic": 0,  # kova_ldwvib_1209: new key, default 0 (off)
       "steering.lane_change_one_touch_tap_off": 0,  # kova_adrvhold2_1209: new key, default 0 (off)
       "navigation.mobile_camera_slowdown": 0,  # kova_mobilecam_1215: new key, default 0 (off)
       # kova_paramstree2_1208 (B): steering.stock_lfa_green (kova_lfagreen3_1208) retired (always on, no setting)
@@ -311,7 +311,7 @@ def test_janpoo_comma_settings_need_no_write():
   new_keys = {"steering.lane_centering", "display.onroad_screen_mode", "navigation.road_speed_limit_lower",
               "steering.lane_centering_low", "steering.lane_change_one_touch_hold",  # kova_frontcell_1209: - lane camera
               "labs.enabled",  # kova_paramstree2_1208 (B): steering.stock_lfa_green (kova_lfagreen3_1208) retired
-              "engagement.lane_departure_haptic",  # kova_ldwvib_1209: new key (0)
+              "engagement.ev9_group2", "engagement.lane_departure_haptic",  # kova_ldwvib_1209: new key (0)
               "steering.lane_change_one_touch_tap_off",  # kova_adrvhold2_1209: new key (0); KOVA kova_adrvonly2_1210 '가': - 0x1EA switch
               "navigation.mobile_camera_slowdown"}  # KOVA kova_mobilecam_1215: new key (0)
   # kova_paramstree2_1208: the stock MAIN/LFA sync and HDA road class retired too (always on): their saved values go in that write
@@ -325,7 +325,7 @@ def test_janpoo_comma_settings_need_no_write():
                                     "navigation.road_speed_limit_lower": 0,  # kova_frontcell_1209: - lane camera
                                     "steering.lane_centering_low": 1, "steering.lane_change_one_touch_hold": 0,
                                     "labs.enabled": 0,
-                                    "engagement.lane_departure_haptic": 0,  # kova_ldwvib_1209: new key (0)
+                                    "engagement.ev9_group2": 0, "engagement.lane_departure_haptic": 0,  # kova_ldwvib_1209: new key (0)
                                     "steering.lane_change_one_touch_tap_off": 0,  # kova_adrvhold2_1209: new key (0); KOVA kova_adrvonly2_1210 '가'
                                     "navigation.mobile_camera_slowdown": 0}  # KOVA kova_mobilecam_1215: new key (0)
   writes = len(backend.put_calls)

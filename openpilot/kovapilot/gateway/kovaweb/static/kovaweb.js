@@ -194,6 +194,27 @@ function settingRow(setting, revision) {
     row.appendChild(ro);
     return row;
   }
+  if (setting.key === "engagement.ev9_group2") {
+    now.textContent = "저장값 " + optionText(setting, setting.current);
+    const note = document.createElement("div");
+    note.className = "kw-small";
+    note.textContent = title(setting.description);
+    text.appendChild(note);
+    const stop = document.createElement("button");
+    stop.type = "button";
+    stop.className = "kw-danger";
+    stop.textContent = "실험 끄기 · 원본";
+    stop.addEventListener("click", () => saveSetting(setting.key, 0));
+    row.appendChild(stop);
+    if (setting.current === 0 && setting.reserved == null) {
+      const arm = document.createElement("button");
+      arm.type = "button";
+      arm.textContent = "켜기 예약";
+      arm.addEventListener("click", () => saveSetting(setting.key, 1));
+      row.appendChild(arm);
+    }
+    return row;
+  }
   const picked = setting.reserved !== null && setting.reserved !== undefined ? setting.reserved : setting.current;
   let input;
   if (setting.type === "enum") {
@@ -267,6 +288,7 @@ function renderSettings(doc) {
     const h = document.createElement("h2");
     h.textContent = title(group.title);
     card.appendChild(h);
+    items.sort((a, b) => Number(b.key === "engagement.ev9_group2") - Number(a.key === "engagement.ev9_group2"));
     for (const s of items) card.appendChild(settingRow(s, doc.revision));
     list.appendChild(card);
   }
@@ -285,6 +307,10 @@ async function saveSetting(key, value) {
   try {
     const doc = await api("/api/settings/save", { key: key, value: value, expectedRevision: kw.settings.revision });
     renderSettings(doc.document);
+    if (key === "engagement.ev9_group2" && value === 0) {
+      message("실험 끔을 저장했습니다. 제작자 원본을 사용하며 롱컨 설정은 유지됩니다.", "success");
+      return;
+    }
     message(doc.applied === "reboot" ? "예약했습니다. 다음 재부팅 때 적용됩니다." : "저장했습니다. 바로 적용됩니다.", "success");
   } catch (e) {
     if (e.status === 409) { message("다른 곳에서 먼저 바뀌었습니다. 다시 읽었습니다.", "warning"); await loadSettings(); }

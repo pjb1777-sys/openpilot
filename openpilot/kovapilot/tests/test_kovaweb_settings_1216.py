@@ -27,7 +27,7 @@ from openpilot.kovapilot.gateway.runtime import prepare_tls_identity
 
 CATALOG = load_bundled_catalog()
 SETTINGS = CATALOG["settings"]
-REBOOT = {"steering.always_on", "steering.stock_hands_off_clear", "steering.auto_blinker", "engagement.auto_cruise",
+REBOOT = {"engagement.ev9_group2", "steering.always_on", "steering.stock_hands_off_clear", "steering.auto_blinker", "engagement.auto_cruise",
           "engagement.lane_departure_haptic", NATIVE_KEY}
 
 
@@ -91,7 +91,7 @@ def test_every_setting_says_when_it_takes_effect():
       assert setting["applyTiming"] == "reboot", setting["key"]
     if "immediateValues" in setting:
       assert setting["applyTiming"] == "reboot" and setting["immediateValues"] == [setting["offValue"]], setting["key"]
-  assert {s["key"] for s in SETTINGS if "immediateValues" in s} == {"steering.auto_blinker", "engagement.auto_cruise"}
+  assert {s["key"] for s in SETTINGS if "immediateValues" in s} == {"steering.auto_blinker", "engagement.auto_cruise", "engagement.ev9_group2"}
 
 
 def test_kovalink_document_keeps_its_shape():
@@ -240,3 +240,31 @@ def test_web_routes_while_driving_never_restart(tmp_path, monkeypatch):
   assert reboots == [] and "DoReboot" not in params.puts
   assert link is not None
   assert json.dumps(store.pending()) == "{}"
+
+
+def test_ev9_switch_live_off_and_cancel(monkeypatch):
+  from openpilot.kovapilot.vehicle.front_radar_input import Group2TrackInput, GROUP2_KEY, experiment_enabled
+  params, store, ui = _world(driving=True)
+  monkeypatch.setattr("openpilot.common.params.Params", lambda: params)
+  monkeypatch.setattr("openpilot.kovapilot.vehicle.front_radar_input.messaging.SubMaster", lambda _: None)
+  from openpilot.kovapilot.vehicle.front_radar_group2 import FrontRadarGroup2
+  from openpilot.kovapilot.vehicle.ev9_group2_reader import Group2Reader
+  assert type(Group2TrackInput(1).radar) is FrontRadarGroup2
+  for _ in range(2):
+    assert ui.save(GROUP2_KEY, 1, ui.document()["revision"]) == "reboot"
+    assert not experiment_enabled(params)
+    if _ == 0:
+      assert ui.save(GROUP2_KEY, 0, ui.document()["revision"]) == "immediate"
+      assert GROUP2_KEY not in store.web_state()[PENDING]
+  KovaParamsStore(Backend(params)).initialize_storage()
+  live = Group2TrackInput(1)
+  assert type(live.radar) is Group2Reader
+  params.put_bool(NATIVE_PARAM, True)
+  assert ui.save(GROUP2_KEY, 0, ui.document()["revision"]) == "immediate"
+  assert live.point() is None and type(live.radar) is FrontRadarGroup2
+  assert params.get_bool(NATIVE_PARAM)
+  assert ui.save(GROUP2_KEY, 1, ui.document()["revision"]) == "reboot"
+  assert not live.experimental
+  for bad in (None, {}, {"values": {GROUP2_KEY: True}}, {"values": {GROUP2_KEY: "1"}}):
+    params.put(KOVA_PARAMS_KEY, bad)
+    assert not experiment_enabled(params)

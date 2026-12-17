@@ -171,6 +171,7 @@ def radar_scenario(monkeypatch, CP, group3=None):
   monkeypatch.setattr(radartracksd.cloudlog, "exception", fail)
   raw, sent = [], []
   monkeypatch.setattr(radartracksd.messaging, "drain_sock_raw", lambda *args, **kwargs: raw)
+  monkeypatch.setattr(front_radar_input, "experiment_enabled", lambda _: True)
   worker = radartracksd.RadarTracks(CP, can_sock=object(), pm=SimpleNamespace(send=lambda _, msg: sent.append(msg)))
   assert isinstance(worker.group2, front_radar_input.Group2TrackInput) == (group3 is None)
   if group3 is None:
