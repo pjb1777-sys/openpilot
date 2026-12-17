@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "catalogVersion": "2026-12-16.1",
+  "about": "KOVA kova_modelsel_impl_1202 (janpoo6427 2026-12-02 18:41, 2A·4A·7A): the eGPU driving models the KovaLink app may choose, shipped inside kovapilot (no download of this list). Only comma official models are selectable; others are listed but not selectable. A model is added only with the sha256 and size of the exact file (Git LFS oid of the upstream commit). kova_up10_1215 4부 (janpoo 12/16 08:45:19 '모델도 새 모델을 썼으면해'): the bundled model is comma 1.0's Springbock (tinygrad 9ae5c0bd), Fairy Tale (the old bundled model) leaves the list; models built for tinygrad ec91b74b are runtime 'mismatch' (not selectable, and modeld loads the bundled model instead of a stored one marked so).",
+  "models": [
+    {
+      "modelId": "springbock-165e00a3",
+      "displayName": "Springbock Model",
+      "version": "commaai/openpilot #39609",
+      "checkpoint": "f22e06e5-3b3f-48d2-a6b9-2f32dc20e707/56320/96459b27-133d-440c-9c50-3eb0f95bcb58/32768",
+      "target": "egpu",
+      "sizeBytes": 764648487,
+      "sha256": "165e00a350b6361bf8fb06c296fb8e5f1f5b65464b48836bb88080f32d2b1ed0",
+      "source": {"kind": "builtin", "host": null, "url": null},
+      "license": {"status": "known", "name": "MIT (openpilot)"},
+      "nav": false,
+      "retired": false,
+      "runtime": {"status": "builtin", "tinygrad": "9ae5c0bd3d41b172e156ad3298b7be17d9321afe"},
+      "warp": "same",
+      "evidence": {"repository": "commaai/openpilot", "commit": "83fa09bf8b2979aed56d5e638e4a0d2d3c0aadb8", "title": "Springbock model (#39609)"}
+    },
+    {
+      "modelId": "light-speed-2-b4dead3e",
+      "displayName": "Light speed 2",
+      "version": "commaai/openpilot #39236",
+      "checkpoint": null,
+      "target": "egpu",
+      "sizeBytes": 767228907,
+      "sha256": "b4dead3ee091d66ab002a6b8e716c26f4f79e3c931e4be5f48e017ba92f6e960",
+      "source": {"kind": "comma-lfs", "host": "huggingface.co",
+                 "url": "https://huggingface.co/buckets/commaai/openpilot-lfs/resolve/sha256/b4dead3ee091d66ab002a6b8e716c26f4f79e3c931e4be5f48e017ba92f6e960"},
+      "license": {"status": "known", "name": "MIT (openpilot)"},
+      "nav": false,
+      "retired": false,
+      "runtime": {"status": "mismatch", "tinygrad": "ec91b74b5b6b0fc924b72d3f27689679ca2438b9"},
+      "warp": "same",
+      "evidence": {"repository": "commaai/openpilot", "commit": "b92fc4828664f8767bce5e92f1630ed319cbe509", "title": "Light-speed 2 (#39236)"}
+    },
+    {
+      "modelId": "n16-nav-52205044",
+      "displayName": "N16 Nav",
+      "version": "carrot n16",
+      "checkpoint": null,
+      "target": "egpu",
+      "sizeBytes": 822465506,
+      "sha256": "52205044e136efb64a6a841c9b016cf35b1db81186dd0f941b62eee5ebdcde24",
+      "source": {"kind": "third-party", "host": "upload.shind0.synology.me", "url": null},
+      "license": {"status": "unknown", "name": null},
+      "nav": true,
+      "retired": false,
+      "runtime": {"status": "unverified", "tinygrad": null},
+      "warp": "same",
+      "evidence": {"repository": "carrot", "commit": "", "title": "N16 Nav (kova_n16plan_1202)"}
+    }
+  ]
+}
